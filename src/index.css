@@ -38,6 +38,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Text fields show focus through their wrapper's border instead. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
