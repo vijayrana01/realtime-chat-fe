@@ -67,3 +67,15 @@ input:-webkit-autofill:active {
 @media (prefers-reduced-motion: reduce) {
   .typing-dot { animation: none; opacity: 0.7; }
 }
+
+/* Message notification card: a short fade and drop into place. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast-in {
+  animation: toast-in 200ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-in { animation: none; }
+}
