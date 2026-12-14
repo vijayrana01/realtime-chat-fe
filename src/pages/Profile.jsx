@@ -17,6 +17,7 @@ export default function Profile() {
   const [editing, setEditing]             = useState(false);
   const [original, setOriginal]           = useState("");
   const [saving, setSaving]               = useState(false);
+  const [error, setError]                 = useState("");
 
   const fileRef = useRef();
   const nameRef = useRef();
@@ -31,6 +32,7 @@ export default function Profile() {
   };
 
   const cancelEdit = () => {
+    setError("");
     setName(original);
     setEditing(false);
   };
@@ -47,6 +49,7 @@ export default function Profile() {
   const handleProfile = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setError("");
     try {
       const formData = new FormData();
       formData.append("name", name);
@@ -63,6 +66,7 @@ export default function Profile() {
       setEditing(false);
     } catch (err) {
       console.error("Update failed:", err);
+      setError(err.response?.data?.message || "Couldn't save your profile. Try again");
     } finally {
       setSaving(false);
     }
@@ -197,6 +201,12 @@ export default function Profile() {
               </div>
             </div>
           ))}
+
+          {error && (
+            <p className="text-sm mt-4 px-1" role="alert" style={{ color: "var(--danger)" }}>
+              {error}
+            </p>
+          )}
 
           {/* Save / Cancel */}
           {editing && (

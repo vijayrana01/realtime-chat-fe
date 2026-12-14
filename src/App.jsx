@@ -15,7 +15,7 @@ const App = () => {
   const API_URL = import.meta.env.VITE_API_URL;
   getCurrentUser();
   GetOtherUsers();
-  const { userData, socket, onlineUser } = useSelector((state) => state.user);
+  const { userData, socket, authChecked } = useSelector((state) => state.user);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -38,6 +38,27 @@ const App = () => {
       }
     }
   }, [userData]);
+
+  // Until the session check answers we don't know which page is right,
+  // so show a quiet splash instead of flashing /login for logged-in users.
+  if (!authChecked) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "var(--bg)" }}
+        aria-busy="true"
+        aria-label="Loading nexTalk"
+      >
+        <svg width="28" height="28" viewBox="0 0 16 16" fill="var(--accent)" aria-hidden="true">
+          <circle cx="8" cy="3.5" r="1.5" />
+          <circle cx="3" cy="8" r="1.5" />
+          <circle cx="13" cy="8" r="1.5" />
+          <circle cx="5.5" cy="12.5" r="1.5" />
+          <circle cx="10.5" cy="12.5" r="1.5" />
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <Routes>

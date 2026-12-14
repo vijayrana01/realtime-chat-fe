@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { setUserData } from "../Redux/userSlice";
+import { setAuthChecked, setUserData } from "../Redux/userSlice";
 
 let API_URL = import.meta.env.VITE_API_URL;
 
@@ -21,10 +21,12 @@ const GetCurrentUser = () => {
         dispatch(setUserData(result.data.user));
 
       } catch (error) {
-        console.error(
-          "Error fetching current user:",
-          error
-        );
+        // 401 just means "not logged in"; the routes send the user to /login
+        if (error.response?.status !== 401) {
+          console.error("Error fetching current user:", error);
+        }
+      } finally {
+        dispatch(setAuthChecked(true));
       }
     };
 

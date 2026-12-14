@@ -4,6 +4,7 @@ export const userSlice = createSlice({
   name: "user",
   initialState: {
     userData: null,
+    authChecked: false, // true once the session check on page load has finished
     otherUsers: null,
     selectedUser: null,
     socket: null,
@@ -14,6 +15,9 @@ export const userSlice = createSlice({
   reducers: {
     setUserData: (state, action) => {
       state.userData = action.payload;
+    },
+    setAuthChecked: (state, action) => {
+      state.authChecked = action.payload;
     },
     setOtherUsers: (state, action) => {
       state.otherUsers = action.payload;
@@ -63,6 +67,7 @@ export const userSlice = createSlice({
 
 export const {
   setUserData,
+  setAuthChecked,
   setOtherUsers,
   setSelectedUser,
   setSocket,
