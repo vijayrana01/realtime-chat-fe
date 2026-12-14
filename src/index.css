@@ -1,18 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap");
 @import "tailwindcss";
 
+/* Graphite ramp, one warm accent, one presence color. */
+:root {
+  --bg-deep: #f4f4f5;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --raised: #ececee;
+  --line: rgba(23, 23, 23, 0.08);
+  --line-strong: rgba(23, 23, 23, 0.16);
+  --text: #171717;
+  --text-2: #525252;
+  --muted: #737373;
+  --accent: #ff7f5e;
+  --accent-ink: #1f0f0a;
+  --accent-text: #c2462a;
+  --online: #1f9d55;
+  --danger: #dc2626;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: light;
+}
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
 
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
-  -webkit-text-fill-color: #f0f0ff !important;
+  -webkit-text-fill-color: var(--text) !important;
   background-color: transparent !important;
   transition: background-color 5000s ease-in-out 0s !important;
-  caret-color: #f0f0ff;
+  caret-color: var(--text);
 }

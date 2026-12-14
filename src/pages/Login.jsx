@@ -3,12 +3,9 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 import { setSelectedUser, setUserData } from "../Redux/userSlice";
+import AuthPreview from "../component/AuthPreview";
 
-const inputStyle = {
-  WebkitBoxShadow: "0 0 0px 1000px transparent inset",
-  WebkitTextFillColor: "#f0f0ff",
-  transition: "background-color 5000s ease-in-out 0s",
-};
+const inputStyle = { color: "var(--text)" };
 
 export default function NexTalkLogin() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -45,51 +42,22 @@ export default function NexTalkLogin() {
   };
 
   const fieldBase =
-    "flex items-center gap-3 px-4 h-[46px] rounded-xl border transition-all duration-150";
+    "flex items-center gap-3 px-4 h-11 rounded-lg border transition-colors duration-150";
   const fieldStyle = (name) =>
     focused === name
-      ? `${fieldBase} border-[rgba(167,139,250,0.7)] bg-[rgba(255,255,255,0.09)]`
-      : `${fieldBase} border-[rgba(255,255,255,0.11)] bg-[rgba(255,255,255,0.06)] hover:border-[rgba(255,255,255,0.2)]`;
+      ? `${fieldBase} border-[var(--accent-text)] bg-[var(--card)]`
+      : `${fieldBase} border-[var(--line-strong)] bg-[var(--card)] hover:border-[rgba(23,23,23,0.28)]`;
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-6 font-sans relative overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(135deg, #0f0c29 0%, #302b63 45%, #24243e 100%)",
-      }}
+      className="min-h-screen grid lg:grid-cols-[minmax(440px,5fr)_7fr] font-sans"
+      style={{ background: "var(--bg)" }}
     >
-      {/* Ambient blobs */}
-      <div
-        className="absolute top-[-80px] left-[-80px] w-80 h-80 rounded-full pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(139,92,246,0.25) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="absolute bottom-[-60px] right-[-40px] w-64 h-64 rounded-full pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(99,179,237,0.18) 0%, transparent 70%)",
-        }}
-      />
-
-      <div
-        className="w-full max-w-sm rounded-[20px] p-9 relative z-10"
-        style={{
-          background: "rgba(255,255,255,0.07)",
-          border: "1px solid rgba(255,255,255,0.14)",
-          backdropFilter: "blur(20px)",
-        }}
-      >
+      <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
         {/* Logo */}
-        <div className="flex items-center gap-3 mb-8">
-          <div
-            className="w-[34px] h-[34px] rounded-[9px] flex items-center justify-center"
-            style={{ background: "linear-gradient(135deg, #a78bfa, #60a5fa)" }}
-          >
-            <svg width="17" height="17" viewBox="0 0 16 16" fill="#fff">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="var(--accent)">
               <circle cx="8" cy="3.5" r="1.5" />
               <circle cx="3" cy="8" r="1.5" />
               <circle cx="13" cy="8" r="1.5" />
@@ -98,38 +66,39 @@ export default function NexTalkLogin() {
             </svg>
           </div>
           <span
-            className="text-lg font-bold tracking-tight"
-            style={{ color: "#f0f0ff" }}
+            className="text-lg font-medium"
+            style={{ color: "var(--text)" }}
           >
             nexTalk
           </span>
         </div>
 
+        <div className="flex-1 flex flex-col justify-center w-full max-w-sm mx-auto py-12">
         {/* Heading */}
-        <div className="mb-7">
+        <div className="mb-8">
           <h1
-            className="text-2xl font-bold tracking-tight"
-            style={{ color: "#f0f0ff" }}
+            className="text-2xl font-medium"
+            style={{ color: "var(--text)" }}
           >
-            Welcome back
+            Sign in
           </h1>
           <p
-            className="text-[13.5px] mt-1"
-            style={{ color: "rgba(220,220,255,0.55)" }}
+            className="text-sm mt-1"
+            style={{ color: "var(--text-2)" }}
           >
-            Sign in to your account to continue
+            Pick up your chats where you left off
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           {/* Error */}
           {error && (
             <div
-              className="text-sm rounded-[10px] px-3 py-2"
+              className="text-sm rounded-lg px-3 py-2"
               style={{
-                background: "rgba(239,68,68,0.12)",
-                border: "1px solid rgba(239,68,68,0.28)",
-                color: "#fca5a5",
+                background: "rgba(220,38,38,0.06)",
+                border: "1px solid rgba(220,38,38,0.2)",
+                color: "var(--danger)",
               }}
             >
               {error}
@@ -144,7 +113,7 @@ export default function NexTalkLogin() {
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={1.5}
-              style={{ color: "rgba(200,190,255,0.45)" }}
+              style={{ color: "var(--muted)" }}
             >
               <path
                 strokeLinecap="round"
@@ -161,7 +130,7 @@ export default function NexTalkLogin() {
               onFocus={() => setFocused("email")}
               onBlur={() => setFocused("")}
               style={inputStyle}
-              className="flex-1 bg-transparent border-none outline-none text-sm"
+              className="flex-1 bg-transparent border-none outline-none text-sm placeholder:text-[var(--muted)]"
               required
             />
           </div>
@@ -174,7 +143,7 @@ export default function NexTalkLogin() {
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={1.5}
-              style={{ color: "rgba(200,190,255,0.45)" }}
+              style={{ color: "var(--muted)" }}
             >
               <path
                 strokeLinecap="round"
@@ -191,7 +160,7 @@ export default function NexTalkLogin() {
               onFocus={() => setFocused("password")}
               onBlur={() => setFocused("")}
               style={inputStyle}
-              className="flex-1 bg-transparent border-none outline-none text-sm"
+              className="flex-1 bg-transparent border-none outline-none text-sm placeholder:text-[var(--muted)]"
               required
             />
             <button
@@ -199,7 +168,7 @@ export default function NexTalkLogin() {
               onClick={() => setShowPassword(!showPassword)}
               className="shrink-0 transition-colors"
               style={{
-                color: "rgba(200,190,255,0.45)",
+                color: "var(--muted)",
                 background: "none",
                 border: "none",
                 cursor: "pointer",
@@ -250,10 +219,10 @@ export default function NexTalkLogin() {
               onClick={() => setRememberMe(!rememberMe)}
             >
               <div
-                className="w-4 h-4 rounded border flex items-center justify-center transition-all duration-150"
+                className="w-4 h-4 rounded border flex items-center justify-center transition-colors duration-150"
                 style={{
-                  border: `1px solid ${rememberMe ? "#a78bfa" : "rgba(167,139,250,0.45)"}`,
-                  background: rememberMe ? "#a78bfa" : "transparent",
+                  border: `1px solid ${rememberMe ? "var(--accent)" : "var(--line-strong)"}`,
+                  background: rememberMe ? "var(--accent)" : "transparent",
                 }}
               >
                 {rememberMe && (
@@ -261,7 +230,7 @@ export default function NexTalkLogin() {
                     className="w-2.5 h-2.5"
                     fill="none"
                     viewBox="0 0 24 24"
-                    stroke="#fff"
+                    stroke="var(--accent-ink)"
                     strokeWidth={3}
                   >
                     <path
@@ -274,16 +243,16 @@ export default function NexTalkLogin() {
               </div>
               <span
                 className="text-xs"
-                style={{ color: "rgba(220,220,255,0.55)" }}
+                style={{ color: "var(--text-2)" }}
               >
                 Remember me
               </span>
             </label>
             <span
               className="text-xs cursor-pointer"
-              style={{ color: "rgba(167,139,250,0.8)" }}
+              style={{ color: "var(--text-2)" }}
             >
-              Forgot password?
+              Forgot password
             </span>
           </div>
 
@@ -291,10 +260,11 @@ export default function NexTalkLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 w-full h-[46px] rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 transition-all duration-100 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mt-2 w-full h-11 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-[transform,filter] duration-100 hover:brightness-105 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
             style={{
-              background: "linear-gradient(135deg, #7c3aed, #4f87e8)",
-              boxShadow: "0 4px 20px rgba(124,58,237,0.35)",
+              background: "var(--accent)",
+              color: "var(--accent-ink)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.24)",
               border: "none",
             }}
           >
@@ -329,19 +299,23 @@ export default function NexTalkLogin() {
 
         {/* Footer */}
         <p
-          className="text-center text-xs mt-6"
-          style={{ color: "rgba(220,220,255,0.45)" }}
+          className="text-sm mt-8"
+          style={{ color: "var(--text-2)" }}
         >
-          Don't have an account?{" "}
-          <span
-            className="cursor-pointer transition-colors"
-            style={{ color: "#a78bfa" }}
+          New to nexTalk?{" "}
+          <button
+            type="button"
+            className="font-medium hover:underline underline-offset-4"
+            style={{ color: "var(--accent-text)" }}
             onClick={() => navigate("/signup")}
           >
-            Sign up
-          </span>
+            Create an account
+          </button>
         </p>
+        </div>
       </div>
+
+      <AuthPreview />
     </div>
   );
 }

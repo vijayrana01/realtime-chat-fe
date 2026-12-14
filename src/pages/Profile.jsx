@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
 import { setUserData } from "../Redux/userSlice";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -87,13 +88,15 @@ export default function Profile() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center relative p-6">
-      <p
-        className="absolute top-4 left-4 text-slate-500 hover:text-slate-700 cursor-pointer text-sm"
+    <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center relative p-6">
+      <button
+        type="button"
+        className="absolute top-6 left-6 h-8 px-2 -ml-2 rounded-lg flex items-center gap-2 text-sm text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors"
         onClick={() => navigate("/")}
       >
-        ← Back
-      </p>
+        <ArrowLeft size={16} strokeWidth={1.5} />
+        Chats
+      </button>
 
       <form onSubmit={handleProfile} className="w-full max-w-sm">
 
@@ -104,17 +107,17 @@ export default function Profile() {
               <img
                 src={avatarPreview}
                 alt="Avatar"
-                className="w-24 h-24 rounded-full object-cover border-2 border-slate-300"
+                className="w-24 h-24 rounded-full object-cover border border-[var(--line-strong)]"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-sky-100 border-2 border-slate-300 flex items-center justify-center text-sky-700 text-2xl font-medium">
+              <div className="w-24 h-24 rounded-full bg-[var(--raised)] border border-[var(--line-strong)] flex items-center justify-center text-[var(--text-2)] text-2xl font-medium">
                 {initials}
               </div>
             )}
             <button
               type="button"
               onClick={() => fileRef.current.click()}
-              className="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full bg-white border border-slate-300 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
+              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--raised)] border border-[var(--bg)] flex items-center justify-center text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -129,45 +132,45 @@ export default function Profile() {
               onChange={handleAvatarChange}
             />
           </div>
-          <p className="text-slate-800 font-semibold text-lg">
+          <p className="text-[var(--text)] font-medium text-lg">
             {name || `@${userData?.userName}`}
           </p>
-          <span className="text-xs text-slate-500 mt-0.5">{userData?.email}</span>
-          <span className="text-xs text-emerald-600 mt-2 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-            Active
+          <span className="text-sm text-[var(--text-2)] mt-1">{userData?.email}</span>
+          <span className="text-xs text-[var(--text-2)] mt-2 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[var(--online)] inline-block" />
+            Online
           </span>
         </div>
 
         {/* Fields */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-mono mb-3">
+        <div className="bg-[var(--card)] rounded-2xl border border-[var(--line)] p-4">
+          <p className="text-xs text-[var(--muted)] mb-2">
             Account details
           </p>
 
           {/* Name — editable */}
-          <div className="flex items-center gap-3 py-2.5 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <div className="flex items-center gap-3 py-3 border-b border-[var(--line)]">
+            <div className="w-8 h-8 rounded-lg bg-[var(--raised)] flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4 text-[var(--muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5.121 17.804A8.966 8.966 0 0112 15a8.966 8.966 0 016.879 2.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] text-slate-400 mb-0.5">Full Name</p>
+              <p className="text-xs text-[var(--muted)] mb-0.5">Full name</p>
               <input
                 ref={nameRef}
                 value={name}
                 readOnly={!editing}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full bg-transparent text-sm font-medium text-slate-700 placeholder:text-slate-400 outline-none border-none focus:text-slate-900 read-only:cursor-default"
+                className="w-full bg-transparent text-sm font-medium text-[var(--text)] placeholder:text-[var(--muted)] outline-none border-none read-only:cursor-default"
               />
             </div>
             {!editing && (
               <button
                 type="button"
                 onClick={startEdit}
-                className="text-slate-400 hover:text-slate-700 transition-colors p-1 shrink-0"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors shrink-0"
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -178,18 +181,18 @@ export default function Profile() {
 
           {/* Username & Email — read-only */}
           {readOnlyFields.map(({ key, label, value, icon }) => (
-            <div key={key} className="flex items-center gap-3 py-2.5 border-b border-slate-100 last:border-none">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div key={key} className="flex items-center gap-3 py-3 border-b border-[var(--line)] last:border-none">
+              <div className="w-8 h-8 rounded-lg bg-[var(--raised)] flex items-center justify-center shrink-0">
+                <svg className="w-4 h-4 text-[var(--muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   {icon}
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-slate-400 mb-0.5">{label}</p>
+                <p className="text-xs text-[var(--muted)] mb-0.5">{label}</p>
                 <input
                   value={value}
                   readOnly
-                  className="w-full bg-transparent text-sm font-medium text-slate-700 outline-none border-none cursor-default select-text"
+                  className="w-full bg-transparent text-sm font-medium text-[var(--text)] outline-none border-none cursor-default select-text"
                 />
               </div>
             </div>
@@ -201,14 +204,14 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="flex-1 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm hover:bg-slate-50 transition-colors"
+                className="flex-1 h-9 rounded-lg border border-[var(--line)] bg-[var(--raised)] text-[var(--text)] text-sm hover:border-[var(--line-strong)] transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-sm transition-colors disabled:opacity-50"
+                className="flex-1 h-9 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] font-medium text-sm hover:brightness-105 transition-[filter] disabled:opacity-50"
               >
                 {saving ? "Saving…" : "Save changes"}
               </button>
@@ -218,7 +221,7 @@ export default function Profile() {
 
         {/* Member since */}
         {userData?.createdAt && (
-          <p className="text-center text-xs text-slate-400 mt-6">
+          <p className="text-center text-xs text-[var(--muted)] mt-6 tabular-nums">
             Member since{" "}
             {new Date(userData.createdAt).toLocaleDateString("en-US", {
               month: "long",

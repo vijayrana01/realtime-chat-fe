@@ -12,8 +12,8 @@ export default function SenderMessage({ msg, userData }) {
   return (
     <div className="flex items-end gap-2 flex-row-reverse">
       <div
-        className="w-[30px] h-[30px] rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 overflow-hidden"
-        style={{ background: "rgba(96,165,250,0.2)", color: "#93c5fd" }}
+        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0 overflow-hidden"
+        style={{ background: "var(--raised)", color: "var(--text-2)" }}
       >
         {userData?.image ? (
           <img
@@ -28,13 +28,13 @@ export default function SenderMessage({ msg, userData }) {
 
       <div className="flex flex-col items-end max-w-[68%]">
         <div
-          className="px-3.5 py-2.5 text-sm leading-relaxed rounded-[18px] rounded-br-[4px] break-words text-white"
-          style={{ background: "linear-gradient(135deg, #7c3aed, #4f87e8)" }}
+          className="px-4 py-2 text-sm leading-relaxed rounded-2xl rounded-br-md break-words"
+          style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
         >
           {msg?.image && (
             <img
               src={msg.image}
-              className="max-w-[200px] max-h-[200px] w-full rounded-xl mb-1.5 block object-cover cursor-pointer"
+              className="max-w-52 max-h-52 w-full rounded-xl mb-2 block object-cover cursor-pointer"
               alt="attachment"
             />
           )}
@@ -43,8 +43,8 @@ export default function SenderMessage({ msg, userData }) {
 
         <div className="flex items-center gap-1 mt-1 px-0.5">
           <span
-            className="text-[10px]"
-            style={{ color: "rgba(200,190,255,0.35)" }}
+            className="text-xs tabular-nums"
+            style={{ color: "var(--muted)" }}
           >
             {msg?.time ||
               new Date(msg?.createdAt).toLocaleTimeString([], {
@@ -56,7 +56,7 @@ export default function SenderMessage({ msg, userData }) {
             className="w-3.5 h-3.5"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={isRead ? "#a78bfa" : "rgba(200,190,255,0.35)"}
+            stroke={isRead ? "var(--accent)" : "var(--muted)"}
             strokeWidth={2.5}
             strokeLinecap="round"
             strokeLinejoin="round"

@@ -5,8 +5,8 @@ export default function ReceiverMessage({ msg, selectedUser }) {
   return (
     <div className="flex items-end gap-2">
       <div
-        className="w-[30px] h-[30px] rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 overflow-hidden"
-        style={{ background: "rgba(167,139,250,0.2)", color: "#c4b5fd" }}
+        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0 overflow-hidden"
+        style={{ background: "var(--raised)", color: "var(--text)" }}
       >
         {selectedUser?.image ? (
           <img src={selectedUser.image} className="w-full h-full rounded-full object-cover" alt={selectedUser?.userName} />
@@ -17,19 +17,19 @@ export default function ReceiverMessage({ msg, selectedUser }) {
 
       <div className="flex flex-col items-start max-w-[68%]">
         <div
-          className="px-3.5 py-2.5 text-sm leading-relaxed rounded-[18px] rounded-bl-[4px] break-words"
+          className="px-4 py-2 text-sm leading-relaxed rounded-2xl rounded-bl-md break-words"
           style={{
-            background: "rgba(255,255,255,0.09)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "#f0f0ff",
+            background: "var(--raised)",
+            border: "1px solid var(--line)",
+            color: "var(--text)",
           }}
         >
           {msg?.image && (
-            <img src={msg.image} className="max-w-[200px] max-h-[200px] w-full rounded-xl mb-1.5 block object-cover cursor-pointer" alt="attachment" />
+            <img src={msg.image} className="max-w-52 max-h-52 w-full rounded-xl mb-2 block object-cover cursor-pointer" alt="attachment" />
           )}
           {msg?.message}
         </div>
-        <span className="text-[10px] mt-1 px-0.5" style={{ color: "rgba(200,190,255,0.35)" }}>
+        <span className="text-xs tabular-nums mt-1 px-0.5" style={{ color: "var(--muted)" }}>
           {msg.time || new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
         </span>
       </div>
