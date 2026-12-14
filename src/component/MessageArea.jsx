@@ -10,7 +10,9 @@ import { ChevronLeft, ImagePlus, Info, Loader2, Phone, SendHorizontal, Smile, Vi
 import ReceiverMessage from "./RecieverMessage";
 import SenderMessage from "./SenderMessage";
 import axios from "axios";
-import { setMessages } from "../Redux/messagesSlice";
+import { addMessage, updateStatus } from "../Redux/messagesSlice";
+
+const TYPING_IDLE_MS = 2000; // stop "typing" after this long without a keystroke
 
 export default function MessageArea() {
   const [emojisOpen, setEmojisOpen] = useState(false);
@@ -18,51 +20,107 @@ export default function MessageArea() {
   const [frontEndImage, setFrontEndImage] = useState(null);
   const [backEndImage, setBackEndImage] = useState(null);
   const [sending, setSending] = useState(false);
+  const [typingFrom, setTypingFrom] = useState(null); // user id currently typing to me
 
   const { messages } = useSelector((state) => state.message);
   const { selectedUser, userData, onlineUser, socket } = useSelector(
     (state) => state.user,
   );
   const isOnline = onlineUser?.includes(selectedUser?._id);
+  const isTyping = !!selectedUser && typingFrom === String(selectedUser._id);
 
   const bottomRef = useRef();
   const fileInputRef = useRef();
+  const typingTimer = useRef(null); // my own idle timer
+  const amTyping = useRef(false);
+  const theirTypingTimer = useRef(null); // safety clear if stopTyping never arrives
   const dispatch = useDispatch();
   const API_URL = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isTyping]);
+
+  // Opening a chat marks everything from that person as seen
+  useEffect(() => {
+    if (socket && selectedUser?._id) socket.emit("markSeen", { senderId: selectedUser._id });
+  }, [socket, selectedUser?._id]);
 
   useEffect(() => {
     if (!socket) return;
-    socket.on("newMessage", (mess) => {
+
+    const onNewMessage = (mess) => {
       const senderId = String(mess.sender?._id ?? mess.sender);
       const receiverId = String(mess.receiver?._id ?? mess.receiver);
       const isMine = senderId === String(userData?._id);
       const otherUserId = isMine ? receiverId : senderId;
-      const list = Array.isArray(messages) ? messages : [];
+      const inOpenChat = otherUserId === String(selectedUser?._id);
 
-      // Only show it if it belongs to the open chat, and skip duplicates
-      // (the sender also gets their own message back from the HTTP response)
-      if (
-        otherUserId === String(selectedUser?._id) &&
-        !list.some((m) => m._id === mess._id)
-      ) {
-        dispatch(setMessages([...list, mess]));
-      }
+      // Only the open chat shows it; addMessage drops the HTTP/socket duplicate
+      if (inOpenChat) dispatch(addMessage(mess));
 
       if (!isMine) {
+        setTypingFrom((t) => (t === senderId ? null : t));
         dispatch(updateLastMessage({ senderId, message: mess.message }));
-        if (senderId !== String(selectedUser?._id))
-          dispatch(incrementUnread({ senderId }));
+        if (inOpenChat) socket.emit("markSeen", { senderId });
+        else dispatch(incrementUnread({ senderId }));
       }
-    });
-    return () => socket.off("newMessage");
-  }, [messages, socket, selectedUser, userData]);
+    };
+    const onDelivered = ({ receiverId }) =>
+      dispatch(updateStatus({ receiverId, status: "delivered" }));
+    const onSeen = ({ receiverId }) =>
+      dispatch(updateStatus({ receiverId, status: "seen" }));
+    const onTyping = ({ from }) => {
+      setTypingFrom(String(from));
+      clearTimeout(theirTypingTimer.current);
+      theirTypingTimer.current = setTimeout(() => setTypingFrom(null), 5000);
+    };
+    const onStopTyping = ({ from }) =>
+      setTypingFrom((t) => (t === String(from) ? null : t));
+
+    socket.on("newMessage", onNewMessage);
+    socket.on("messagesDelivered", onDelivered);
+    socket.on("messagesSeen", onSeen);
+    socket.on("typing", onTyping);
+    socket.on("stopTyping", onStopTyping);
+    return () => {
+      socket.off("newMessage", onNewMessage);
+      socket.off("messagesDelivered", onDelivered);
+      socket.off("messagesSeen", onSeen);
+      socket.off("typing", onTyping);
+      socket.off("stopTyping", onStopTyping);
+    };
+  }, [socket, selectedUser, userData, dispatch]);
+
+  const stopTyping = (to = selectedUser?._id) => {
+    clearTimeout(typingTimer.current);
+    if (amTyping.current && socket && to) socket.emit("stopTyping", { to });
+    amTyping.current = false;
+  };
+
+  // Leaving a chat tells that person I stopped typing
+  // (their indicator only shows for the open chat, so no reset needed here)
+  useEffect(() => {
+    const to = selectedUser?._id;
+    return () => stopTyping(to);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedUser?._id]);
+
+  const handleTextChange = (e) => {
+    setText(e.target.value);
+    if (!socket || !selectedUser?._id) return;
+    if (!e.target.value) return stopTyping();
+    if (!amTyping.current) {
+      amTyping.current = true;
+      socket.emit("typing", { to: selectedUser._id });
+    }
+    clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(stopTyping, TYPING_IDLE_MS);
+  };
 
   const handleSend = async () => {
     if (!text.trim() && !backEndImage) return;
+    stopTyping();
     setSending(true);
     try {
       const formData = new FormData();
@@ -73,10 +131,7 @@ export default function MessageArea() {
         formData,
         { withCredentials: true },
       );
-      const list = Array.isArray(messages) ? messages : [];
-      if (!list.some((m) => m._id === result.data.message._id)) {
-        dispatch(setMessages([...list, result.data.message]));
-      }
+      dispatch(addMessage(result.data.message));
       setText("");
       setBackEndImage(null);
       setFrontEndImage(null);
@@ -210,12 +265,12 @@ export default function MessageArea() {
           </p>
           <p
             className="text-xs flex items-center gap-1.5 mt-0.5"
-            style={{ color: isOnline ? "var(--text-2)" : "var(--muted)" }}
+            style={{ color: isTyping ? "var(--accent-text)" : isOnline ? "var(--text-2)" : "var(--muted)" }}
           >
-            {isOnline && (
+            {isOnline && !isTyping && (
               <span className="w-2 h-2 rounded-full" style={{ background: "var(--online)" }} />
             )}
-            {isOnline ? "Online" : "Offline"}
+            {isTyping ? "typing…" : isOnline ? "Online" : "Offline"}
           </p>
         </div>
 
@@ -243,7 +298,7 @@ export default function MessageArea() {
         style={{ scrollbarColor: "var(--line-strong) transparent" }}
       >
         <div className="w-full max-w-3xl mx-auto flex-1 flex flex-col gap-2">
-        {messages?.length === 0 && (
+        {messages?.length === 0 && !isTyping && (
           <div className="m-auto text-center">
             <p className="text-sm" style={{ color: "var(--text-2)" }}>
               No messages yet
@@ -266,6 +321,24 @@ export default function MessageArea() {
             />
           );
         })}
+        {isTyping && (
+          <div className="flex items-end gap-2" aria-live="polite">
+            <div className="w-8 shrink-0" />
+            <div
+              className="flex items-center gap-1 px-4 h-9 rounded-2xl rounded-bl-md"
+              style={{ background: "var(--raised)", border: "1px solid var(--line)" }}
+              aria-label={`${selectedUser?.name || selectedUser?.userName} is typing`}
+            >
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="typing-dot w-1.5 h-1.5 rounded-full"
+                  style={{ background: "var(--muted)", animationDelay: `${i * 160}ms` }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         <div ref={bottomRef} />
         </div>
       </div>
@@ -334,7 +407,8 @@ export default function MessageArea() {
 
             <input
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={handleTextChange}
+              onBlur={() => stopTyping()}
               onKeyDown={handleKey}
               placeholder={`Message ${selectedUser?.name || selectedUser?.userName || ""}`.trim()}
               className="flex-1 min-w-0 h-9 px-2 bg-transparent text-sm outline-none border-none placeholder:text-[var(--muted)]"

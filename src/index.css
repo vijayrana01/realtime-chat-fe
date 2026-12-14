@@ -16,6 +16,7 @@
   --accent-ink: #1f0f0a;
   --accent-text: #c2462a;
   --online: #1f9d55;
+  --seen: #2f80ed;
   --danger: #dc2626;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   color-scheme: light;
@@ -53,4 +54,16 @@ input:-webkit-autofill:active {
   background-color: transparent !important;
   transition: background-color 5000s ease-in-out 0s !important;
   caret-color: var(--text);
+}
+
+/* Typing indicator: three dots rising in turn while the other person types. */
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot {
+  animation: typing-dot 1.2s var(--ease) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot { animation: none; opacity: 0.7; }
 }

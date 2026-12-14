@@ -1,3 +1,5 @@
+import { Check, CheckCheck } from "lucide-react";
+
 export default function SenderMessage({ msg, userData }) {
   const initials = (name) =>
     name
@@ -7,7 +9,8 @@ export default function SenderMessage({ msg, userData }) {
       .toUpperCase()
       .slice(0, 2) || "?";
 
-  const isRead = msg?.isRead;
+  // sent: one grey tick, delivered: two grey ticks, seen: two blue ticks
+  const status = msg?.status || "sent";
 
   return (
     <div className="flex items-end gap-2 flex-row-reverse">
@@ -52,18 +55,16 @@ export default function SenderMessage({ msg, userData }) {
                 minute: "2-digit",
               })}
           </span>
-          <svg
-            className="w-3.5 h-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={isRead ? "var(--accent)" : "var(--muted)"}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 12l5 5L20 6" />
-            <path d="M9 17l5-5" />
-          </svg>
+          {status === "sent" ? (
+            <Check size={16} strokeWidth={2} style={{ color: "var(--muted)" }} aria-label="Sent" />
+          ) : (
+            <CheckCheck
+              size={16}
+              strokeWidth={2}
+              style={{ color: status === "seen" ? "var(--seen)" : "var(--muted)" }}
+              aria-label={status === "seen" ? "Seen" : "Delivered"}
+            />
+          )}
         </div>
       </div>
     </div>
