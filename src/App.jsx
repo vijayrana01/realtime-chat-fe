@@ -21,6 +21,7 @@ const App = () => {
   useEffect(() => {
     if (userData) {
       const socketio = io(`${API_URL}`, {
+        withCredentials: true,
         query: {
           userId: userData?._id,
         },
